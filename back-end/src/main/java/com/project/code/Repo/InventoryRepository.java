@@ -1,7 +1,20 @@
 package com.project.code.Repo;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.transaction.annotation.Transactional;
+import com.project.code.Model.Inventory;
+import java.util.List;
 
 
-public interface InventoryRepository {
+
+public interface InventoryRepository extends JpaRepository<Inventory,Long> {
+    Inventory findByProductIdandStoreId(Long productId, Long storeId);
+    List<Inventory> findByStore_Id(Long storeId);
+    @Modifying
+    @Transactional
+    void deleteByProductId(Long productId);
+
+
 // 1. Add the repository interface:
 //    - Extend JpaRepository<Inventory, Long> to inherit basic CRUD functionality.
 //    - This allows the repository to perform operations like save, delete, update, and find without having to implement these methods manually.

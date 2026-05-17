@@ -1,7 +1,80 @@
 package com.project.code.Controller;
+import com.project.code.Repo.StoreRepository;
+import com.project.code.Service.OrderService;
+import com.project.code.Model.Store;
+import com.project.code.Model.PlaceOrderRequestDTO;
 
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 
+import java.util.Map;
+import java.util.HashMap;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.beans.factory.annotation.Autowired;
+
+@RestController
+@RequestMapping("/store")
 public class StoreController {
+
+    @Autowired
+    private StoreRepository storeRepository;
+    @Autowired
+    private OrderService orderService;
+
+    // 3. Add Store
+    @PostMapping
+    public Map<String, String> addStore(
+            @RequestBody Store store) {
+
+        // Save store
+        storeRepository.save(store);
+
+        // Create response
+        Map<String, String> response = new HashMap<>();
+
+        // Success message
+        response.put("message", "Store Created Successfully");
+
+        return response;
+    }
+
+
+    // 4. Validate Store
+    @GetMapping("/validate/{storeId}")
+    public boolean validateStore(
+            @PathVariable long storeId) {
+
+        // Check if store exists
+        return storeRepository.existsById(storeId);
+    }
+
+
+    // 5. Place Order
+    @PostMapping("/placeOrder")
+    public Map<String, String> placeOrder(
+            @RequestBody PlaceOrderRequestDTO placeOrderRequest) {
+
+        Map<String, String> response = new HashMap<>();
+
+        try {
+
+            // Save order
+            orderService.saveOrder(placeOrderRequest);
+
+            // Success message
+            response.put("message", "Order Placed Successfully");
+
+        } catch (Exception e) {
+
+            // Error message
+            response.put("Error", e.getMessage());
+        }
+
+        return response;
+    }
 // 1. Set Up the Controller Class:
 //    - Annotate the class with `@RestController` to designate it as a REST controller for handling HTTP requests.
 //    - Map the class to the `/store` URL using `@RequestMapping("/store")`.

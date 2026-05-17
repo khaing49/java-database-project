@@ -1,8 +1,77 @@
 package com.project.code.Service;
 
+import com.project.code.Model.Inventory;
+import com.project.code.Model.Product;
+import com.project.code.Repo.InventoryRepository;
+import com.project.code.Repo.ProductRepository;
 
+import org.springframework.stereotype.Service;
+
+@Service
 public class ServiceClass {
-    
+    private final InventoryRepository inventoryRepository;
+    private final ProductRepository productRepository;
+
+    public ServiceClass(ProductRepository productRepository,
+                             InventoryRepository inventoryRepository) {
+
+        this.productRepository = productRepository;
+        this.inventoryRepository = inventoryRepository;
+    }
+
+
+    public boolean validateInventory(Inventory inventory) {
+
+        Inventory existingInventory =
+                inventoryRepository.findByProductIdandStoreId(
+                        inventory.getProduct().getId(),
+                        inventory.getStore().getId()
+                );
+
+        // Return false if inventory already exists
+        if (existingInventory != null) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public boolean validateProduct(Product product) {
+
+        Product existingProduct =
+                productRepository.findByName(product.getName());
+
+        // Return false if product already exists
+        if (existingProduct != null) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public boolean ValidateProductId(long id) {
+
+        Product product = productRepository.findById(id).orElse(null);
+
+        // Return false if product does not exist
+        if (product == null) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public Inventory getInventoryId(Inventory inventory) {
+
+        return inventoryRepository.findByProductIdandStoreId(
+                inventory.getProduct().getId(),
+                inventory.getStore().getId()
+        );
+    }
+
+
+
+
 // 1. **validateInventory Method**:
 //    - Checks if an inventory record exists for a given product and store combination.
 //    - Parameters: `Inventory inventory`

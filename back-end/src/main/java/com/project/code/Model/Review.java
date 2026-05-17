@@ -1,30 +1,91 @@
 package com.project.code.Model;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import jakarta.validation.constraints.NotNull;
 
+@Document(collection = "reviews")
 public class Review {
 
 // 1. Add 'customerId' field:
 //    - Type: private Long
 //    - This field represents the customer who created the review.
 //    - This field cannot be empty, use the @NotNull annotation to enforce this rule.
+    @NotNull(message="This field cannot be empty")
+    private Long customerId;
 
 // 2. Add 'productId' field:
 //    - Type: private Long
 //    - This field represents the product being reviewed.
 //    - This field cannot be empty, use the @NotNull annotation to enforce this rule.
+    @NotNull(message="This field cannot be empty")
+    private Long productId;
 
 // 3. Add 'storeId' field:
 //    - Type: private Long
 //    - This field represents the store associated with the product.
 //    - This field cannot be empty, use the @NotNull annotation to enforce this rule.
+    @NotNull(message="This field cannot be empty")
+    private Long storeId;
 
 // 4. Add 'rating' field:
 //    - Type: private Integer
 //    - This field represents the rating given to the product (out of 5).
 //    - This field cannot be empty, use the @NotNull annotation to enforce this rule.
+    @NotNull(message="This field cannot be empty")
+    private Integer rating;
 
 // 5. Add 'comment' field:
 //    - Type: private String
 //    - This field represents an optional comment on the product.
+    private String comment;
+
+    public Review(Long customerId,Long productId,Long storeId,Integer rating,String comment){
+        this.customerId=customerId;
+        this.productId=productId;
+        this.storeId=storeId;
+        this.rating=rating;
+        this.comment=comment;
+    }
+
+    public Long getCustomerId(){
+        return customerId;
+    }
+
+    public void setCustomerId(Long customerId){
+        this.customerId=customerId;
+    }
+
+    public Long getProductId(){
+        return productId;
+    }
+
+    public void setProductId(Long productId){
+        this.productId=productId;
+    }
+
+    public Long getStoreId(){
+        return storeId;
+    }
+
+    public void setStoreId(Long storeId){
+        this.storeId=storeId;
+    }
+
+    public Integer getRating(){
+        return rating;
+    }
+
+    public void setRating(Integer rating){
+        this.rating=rating;
+    }
+
+    public String getComment(){
+        return comment;
+    }
+
+    public void setComment(String comment){
+        this.comment=comment;
+    }
 
 // 6. Add validation:
 //    - Apply @NotNull to the customerId, productId, storeId, and rating fields to ensure they are not null.

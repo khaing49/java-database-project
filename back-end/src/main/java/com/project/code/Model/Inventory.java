@@ -1,26 +1,73 @@
 package com.project.code.Model;
+import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 
-
+@Entity
 public class Inventory {
    // 1. Add 'id' field:
 //    - Type: private long 
 //    - This field will represent the unique identifier for the inventory entry.
 //    - Use @Id to mark it as the primary key.
 //    - Use @GeneratedValue(strategy = GenerationType.IDENTITY) to auto-increment it.
+   @Id
+   @GeneratedValue(strategy = GenerationType.IDENTITY)
+   private long id;
 
 // 2. Add 'product' field:
 //    - Type: private Product
 //    - This field will represent the product associated with the inventory entry.
 //    - Use @ManyToOne to establish a many-to-one relationship with the Product entity.
+   @ManyToOne
+   @JsonBackReference("inventory-product")
+   @JoinColumn(name = "product_id")
+   private Product product;
 
 // 3. Add 'store' field:
 //    - Type: private Store
 //    - This field will represent the store where the inventory is located.
 //    - Use @ManyToOne to establish a many-to-one relationship with the Store entity.
+    @ManyToOne
+    @JsonBackReference("inventory-store")
+    @JoinColumn(name = "store_id")
+    private Store store;
 
 // 4. Add 'stockLevel' field:
 //    - Type: private Integer
 //    - This field will represent the current stock level of the product at the store.
+    private Integer stockLevel;
+
+    public Inventory(Product product,Store store,Integer stockLevel){
+        this.product=product;
+        this.store=store;
+        this.stockLevel=stockLevel;
+    }
+
+    public void setId(Long id){
+        this.id=id;
+    }
+    public Long getId(){
+        return id;
+    }
+    public void setProduct(Product product){
+        this.product=product;
+    }
+    public Product getProduct(){
+        return product;
+    }
+    public void setStore(Store store){
+        this.store=store;
+    }
+    public Store getStore(){
+        return store;
+    }
+    public void setStockLevel(Integer stockLevel){
+        this.stockLevel=stockLevel;
+    }
+    public Integer getStockLevel(){
+        return stockLevel;
+    }
+
+
 
 // 5. Add relationships:
 //    - **Product Relationship**: Use @ManyToOne to link this inventory entry to a product.

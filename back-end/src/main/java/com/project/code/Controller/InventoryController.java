@@ -1,6 +1,218 @@
 package com.project.code.Controller;
 
+import com.project.code.Model.Inventory;
+import com.project.code.Model.Product;
+import com.project.code.Repo.InventoryRepository;
+import com.project.code.Repo.ProductRepository;
+import com.project.code.Model.CombinedRequest;
+import com.project.code.Service.ServiceClass;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.beans.factory.annotation.Autowired;
+
+@RestController
+@RequestMapping("/inventory")
 public class InventoryController {
+
+    @Autowired
+    private ProductRepository productRepository;
+
+    @Autowired
+    private InventoryRepository inventoryRepository;
+
+    @Autowired
+    private ServiceClass serviceClass;
+
+    @PutMapping("/update")
+    public String updateInventory(@RequestBody CombinedRequest request) {
+
+        Product product = request.getProduct();
+        Inventory inventory = request.getInventory();
+
+        // Validate Product ID
+        boolean isValidProduct =
+                serviceClass.ValidateProductId(product.getId());
+
+        if (!isValidProduct) {
+            return "Invalid Product ID";
+        }
+
+        // Check existing inventory
+        Inventory existingInventory =
+                serviceClass.getInventoryId(inventory);
+
+        if (existingInventory != null) {
+
+            // Update inventory quantity
+            existingInventory.setStockLevel(inventory.getStockLevel());
+
+            // Save updated inventory
+            inventoryRepository.save(existingInventory);
+
+            return "Inventory Updated Successfully";
+        }
+
+        return "No Inventory Data Available";
+    }
+
+    @PostMapping("/save")
+    public String saveInventory(@RequestBody Inventory inventory) {
+
+        // Validate inventory
+        boolean isValidInventory =
+                serviceClass.validateInventory(inventory);
+
+        // If inventory already exists
+        if (!isValidInventory) {
+            return "Inventory Already Exists";
+        }
+
+        // Save inventory
+        inventoryRepository.save(inventory);
+
+        return "Inventory Saved Successfully";
+    }
+
+    @GetMapping("/products/{storeId}")
+    public Map<String, List<Product>> getAllProducts(
+            @PathVariable long storeId) {
+
+        // Get products by store ID
+        List<Product> products =
+                productRepository.findProductsByStoreId(storeId);
+
+        // Create response map
+        Map<String, List<Product>> response = new HashMap<>();
+
+        // Add products to map
+        response.put("products", products);
+
+        return response;
+    }
+
+    @GetMapping("/filter/{category}/{name}")
+    public Map<String, List<Product>> getProductName(
+            @PathVariable String category,
+            @PathVariable String name) {
+
+        List<Product> products;
+
+        // If both are null
+        if (category.equals("null") && name.equals("null")) {
+
+            products = productRepository.findAll();
+
+        }
+        // If category is null
+        else if (category.equals("null")) {
+
+            products = productRepository.findByNameContaining(name);
+
+        }
+        // If name is null
+        else if (name.equals("null")) {
+
+            products = productRepository.findByCategory(category);
+
+        }
+        // Filter by both category and name
+        else {
+
+            products = productRepository
+                    .findByCategoryAndNameContaining(name,category);
+        }
+
+        // Create response map
+        Map<String, List<Product>> response = new HashMap<>();
+
+        // Add products to map
+        response.put("product", products);
+
+        return response;
+    }
+
+    @GetMapping("/search/{storeId}/{name}")
+    public Map<String, List<Product>> searchProduct(
+            @PathVariable long storeId,
+            @PathVariable String name) {
+
+        // Search products by name and store ID
+        List<Product> products =
+                productRepository.findByNameContainingAndStoreId(
+                        name,
+                        storeId
+                );
+
+        // Create response map
+        Map<String, List<Product>> response = new HashMap<>();
+
+        // Add search result to map
+        response.put("product", products);
+
+        return response;
+    }
+
+    @DeleteMapping("/delete/{id}")
+    public Map<String, String> removeProduct(@PathVariable long id) {
+
+        Map<String, String> response = new HashMap<>();
+
+        // Validate product ID
+        boolean isValidProduct =
+                serviceClass.ValidateProductId(id);
+
+        if (!isValidProduct) {
+
+            response.put("message", "Product Not Found");
+            return response;
+        }
+
+        // Delete inventory related to product
+        inventoryRepository.deleteByProductId(id);
+
+        // Delete product
+        productRepository.deleteById(id);
+
+        // Success message
+        response.put("message", "Product Deleted Successfully");
+
+        return response;
+    }
+
+    @GetMapping("/validate/{storeId}/{productId}/{quantity}")
+    public boolean validateQuantity(
+            @PathVariable long storeId,
+            @PathVariable long productId,
+            @PathVariable int quantity) {
+
+        // Find inventory by product ID and store ID
+        Inventory inventory =
+                inventoryRepository.findByProductIdandStoreId(
+                        productId,
+                        storeId
+                );
+
+        // Check if inventory exists
+        if (inventory == null) {
+            return false;
+        }
+
+        // Validate stock quantity
+        if (inventory.getStockLevel() >= quantity) {
+            return true;
+        }
+
+        return false;
+    }
+
+
 // 1. Set Up the Controller Class:
 //    - Annotate the class with `@RestController` to indicate that this is a REST controller, which handles HTTP requests and responses.
 //    - Use `@RequestMapping("/inventory")` to set the base URL path for all methods in this controller. All endpoints related to inventory will be prefixed with `/inventory`.

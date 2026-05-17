@@ -1,7 +1,32 @@
 package com.project.code.Repo;
+import com.project.code.Model.Product;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import java.util.List;
+
+public interface ProductRepository extends JpaRepository<Product,Long> {
+    List<Product> findAll();
+    List<Product> findByCategory(String category);
+    List<Product> findByPriceBetween(Double minPrice, Double maxPrice);
+    Product findBySku(String sku);
+    Product findByName(String name);
 
 
-public interface ProductRepository {
+    @Query("SELECT p FROM Product p WHERE p.store.id = :storeId AND p.name LIKE %:pname%")
+    List<Product> findByNameLike(@Param("storeId") Long storeId,
+                                 @Param("pname") String pname);
+
+    List<Product> findByNameContaining(String name);
+
+    List<Product> findByNameContainingAndCategory(String name, String category);
+
+    List<Product> findByNameContainingAndStoreId(String name, Long storeId);
+
+    List<Product> findByCategoryAndNameContaining(String name, String category);
+
+    List<Product> findProductsByStoreId(Long storeId);
+
 // 1. Add the repository interface:
 //    - Extend JpaRepository<Product, Long> to inherit basic CRUD functionality.
 //    - This allows the repository to perform operations like save, delete, update, and find without having to implement these methods manually.
